@@ -2,7 +2,7 @@ const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.DEV
     ? '/api'
-    : 'https://resume-quiz-b.vercel.app/api')
+    : 'https://aptitudeb.vercel.app/api')
 
 export class ApiError extends Error {
   constructor(message, status) {
