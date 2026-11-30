@@ -1,6 +1,6 @@
 // frontend/app.js
 // const API_BASE = 'http://localhost:4000';
-const API_BASE = "https://resume-quiz-b.vercel.app/api"
+const API_BASE = "https://aptitudeb.vercel.app/api"
 
 
 
