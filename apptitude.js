@@ -2,6 +2,38 @@
 // const API_BASE = 'http://localhost:4000';
 const API_BASE = "https://aptitudeb.vercel.app/api"
 
+const groqApiKeyInput = document.getElementById('groqApiKey');
+const groqApiKeyStatus = document.getElementById('groqApiKeyStatus');
+groqApiKeyInput.value = localStorage.getItem('groqApiKey') || '';
+
+document.getElementById('saveGroqApiKeyBtn').addEventListener('click', () => {
+  const apiKey = groqApiKeyInput.value.trim();
+  if (!apiKey) {
+    groqApiKeyStatus.textContent = 'Enter a Groq API key before saving.';
+    return;
+  }
+
+  try {
+    localStorage.setItem('groqApiKey', apiKey);
+    groqApiKeyInput.value = apiKey;
+    groqApiKeyStatus.textContent = 'API key saved in this browser.';
+  } catch (error) {
+    console.error('Failed to save Groq API key:', error);
+    groqApiKeyStatus.textContent = 'Could not save the API key in this browser.';
+  }
+});
+
+document.getElementById('removeGroqApiKeyBtn').addEventListener('click', () => {
+  try {
+    localStorage.removeItem('groqApiKey');
+    groqApiKeyInput.value = '';
+    groqApiKeyStatus.textContent = 'Saved API key removed.';
+  } catch (error) {
+    console.error('Failed to remove Groq API key:', error);
+    groqApiKeyStatus.textContent = 'Could not remove the saved API key.';
+  }
+});
+
 
 
 // -------------------------------
@@ -38,6 +70,11 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   const topics = Array.from(document.querySelectorAll('#topics input:checked')).map(i => i.value);
   const difficulty = document.getElementById('difficulty').value;
   const perTopic = parseInt(document.getElementById('perTopic').value, 10);
+  const apiKey = localStorage.getItem('groqApiKey') || '';
+  if (groqApiKeyInput.value.trim() !== apiKey) {
+    alert('Save your Groq API key changes before generating the quiz.');
+    return;
+  }
 
   if (!topics.length) {
     alert('Please select at least one topic.');
@@ -52,7 +89,10 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   try {
     const resp = await fetch(API_BASE + '/generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(apiKey ? { 'X-Groq-API-Key': apiKey } : {}),
+      },
       body: JSON.stringify({ topics, difficulty, perTopic })
     });
 
@@ -178,14 +218,22 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
 
 async function updateStreak() {
   const userId = localStorage.getItem("userId");
-  if (!userId) return;
+  const token = localStorage.getItem("authToken");
+  if (!userId || !token) return;
 
   try {
-    await fetch(API_BASE + "/update-streak", {
+    const response = await fetch(API_BASE + "/update-streak", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ userId })
     });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Failed to update streak");
+    document.getElementById("streakBox").innerText =
+      `🔥 Streak: ${data.currentStreak}`;
   } catch (err) {
     console.error("Streak update failed", err);
   }
@@ -199,18 +247,24 @@ async function updateStreak() {
 
 async function loadStreak() {
   const userId = localStorage.getItem("userId");
-  if (!userId) return;
+  const token = localStorage.getItem("authToken");
+  if (!userId || !token) return;
 
   try {
-    const res = await fetch(API_BASE + "/get-streak?userId=" + userId);
+    const res = await fetch(
+      API_BASE + "/get-streak?userId=" + encodeURIComponent(userId),
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
     const data = await res.json();
 
-    if (data.ok) {
+    if (res.ok && data.ok) {
       document.getElementById("streakBox").innerText =
-        `🔥 Streak: ${data.currentStreak} | 🏆 Best: ${data.bestStreak}`;
+        `🔥 Streak: ${data.currentStreak}`;
+    } else {
+      throw new Error(data.error || "Failed to load streak");
     }
   } catch (err) {
-    console.error("Failed to load streak");
+    console.error("Failed to load streak", err);
   }
 }
 

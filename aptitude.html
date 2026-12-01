@@ -12,7 +12,7 @@
   <div class="container">
     <div id="streakBox"
      style="font-size:20px; margin-bottom:15px; font-weight:bold;">
-🔥 Streak: 0 | 🏆 Best: 0
+🔥 Streak: 0
 </div>
     <h1>Aptitude Daily</h1>
 
@@ -46,6 +46,16 @@
         <option value="4" selected>4</option>
         <option value="6">6</option>
       </select>
+
+      <label for="groqApiKey">Your Groq API key (optional):</label>
+      <input id="groqApiKey" type="password" autocomplete="off"
+        placeholder="Uses the app's key if left blank">
+      <small class="api-key-note">Saved in this browser and sent only when generating a quiz.</small>
+      <div class="api-key-actions">
+        <button id="saveGroqApiKeyBtn" type="button">Save API Key</button>
+        <button id="removeGroqApiKeyBtn" type="button">Remove Saved Key</button>
+      </div>
+      <small id="groqApiKeyStatus" class="api-key-status" role="status"></small>
 
       <button id="generateBtn">Generate Quiz</button>
     </div>

@@ -102,6 +102,40 @@ select {
   transition: 0.25s ease;
 }
 
+input[type="password"] {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  outline: none;
+  color: black;
+  font-size: 1rem;
+}
+
+.api-key-note {
+  display: block;
+  margin-top: 6px;
+  opacity: 0.85;
+}
+
+.api-key-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.api-key-actions button {
+  width: auto;
+  flex: 1;
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 0.95rem;
+}
+
+.api-key-status {
+  display: block;
+  margin-top: 8px;
+}
+
 select:hover {
   background: rgba(255, 255, 255, 0.25);
 }
