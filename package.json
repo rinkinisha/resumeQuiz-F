@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix frontend run dev",
+    "prebuild": "npm --prefix frontend ci",
     "build": "npm --prefix frontend run build",
     "test": "npm --prefix frontend test",
     "lint": "npm --prefix frontend run lint"
