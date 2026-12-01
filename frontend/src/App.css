@@ -195,7 +195,8 @@
   accent-color: #ffcc00;
 }
 
-.quiz-container select {
+.quiz-container select,
+.quiz-container input[type='password'] {
   width: 100%;
   padding: 12px;
   border: 0;
@@ -204,6 +205,30 @@
   color: #111827;
   background: rgba(255, 255, 255, 0.9);
   font-size: 1rem;
+}
+
+.api-key-note {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.api-key-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.api-key-actions button {
+  width: auto;
+  flex: 1;
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 0.95rem;
+}
+
+.api-key-status {
+  margin-top: 8px;
+  font-size: 0.9rem;
 }
 
 .quiz-container button {

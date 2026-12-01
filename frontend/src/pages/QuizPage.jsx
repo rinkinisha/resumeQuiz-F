@@ -34,10 +34,18 @@ export default function QuizPage() {
   const [topics, setTopics] = useState(DEFAULT_TOPICS)
   const [difficulty, setDifficulty] = useState('medium')
   const [perTopic, setPerTopic] = useState('4')
+  const [groqApiKey, setGroqApiKey] = useState(
+    () => localStorage.getItem('groqApiKey') || '',
+  )
+  const [savedGroqApiKey, setSavedGroqApiKey] = useState(
+    () => localStorage.getItem('groqApiKey') || '',
+  )
+  const [apiKeyStatus, setApiKeyStatus] = useState('')
   const [questions, setQuestions] = useState([])
   const [answers, setAnswers] = useState({})
   const [score, setScore] = useState(null)
-  const [streak, setStreak] = useState({ currentStreak: 0, bestStreak: 0 })
+  const [streak, setStreak] = useState({ currentStreak: 0 })
+  const [streakError, setStreakError] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState('')
   const [saveStatus, setSaveStatus] = useState('')
@@ -50,13 +58,13 @@ export default function QuizPage() {
         if (active) {
           setStreak({
             currentStreak: result.currentStreak,
-            bestStreak: result.bestStreak,
           })
         }
       })
       .catch((requestError) => {
         if (requestError.status !== 401) {
           console.error('Failed to load streak:', requestError)
+          if (active) setStreakError('Unable to load your streak. Please try again later.')
         }
       })
     return () => {
@@ -72,9 +80,43 @@ export default function QuizPage() {
     )
   }
 
+  function saveGroqApiKey() {
+    const apiKey = groqApiKey.trim()
+    if (!apiKey) {
+      setApiKeyStatus('Enter a Groq API key before saving.')
+      return
+    }
+
+    try {
+      localStorage.setItem('groqApiKey', apiKey)
+      setGroqApiKey(apiKey)
+      setSavedGroqApiKey(apiKey)
+      setApiKeyStatus('API key saved in this browser.')
+    } catch (storageError) {
+      console.error('Failed to save Groq API key:', storageError)
+      setApiKeyStatus('Could not save the API key in this browser.')
+    }
+  }
+
+  function removeGroqApiKey() {
+    try {
+      localStorage.removeItem('groqApiKey')
+      setGroqApiKey('')
+      setSavedGroqApiKey('')
+      setApiKeyStatus('Saved API key removed. The app key will be used if available.')
+    } catch (storageError) {
+      console.error('Failed to remove Groq API key:', storageError)
+      setApiKeyStatus('Could not remove the saved API key.')
+    }
+  }
+
   async function handleGenerate() {
     if (!topics.length) {
       window.alert('Please select at least one topic.')
+      return
+    }
+    if (groqApiKey.trim() !== savedGroqApiKey) {
+      setError('Save your Groq API key changes before generating the quiz.')
       return
     }
 
@@ -86,7 +128,12 @@ export default function QuizPage() {
     setIsGenerating(true)
 
     try {
-      const result = await generateQuiz({ topics, difficulty, perTopic: Number(perTopic) })
+      const result = await generateQuiz({
+        topics,
+        difficulty,
+        perTopic: Number(perTopic),
+        apiKey: savedGroqApiKey,
+      })
       if (!Array.isArray(result.questions)) {
         throw new Error('The server returned an invalid question list.')
       }
@@ -104,6 +151,7 @@ export default function QuizPage() {
     if (!session.userId || !session.token) return
 
     setSaveStatus('Saving result…')
+    setStreakError('')
     const selectedAnswers = questions.map((_, index) => answers[index] ?? null)
     const [attemptResult, streakResult] = await Promise.allSettled([
       saveQuizAttempt(
@@ -123,10 +171,10 @@ export default function QuizPage() {
     if (streakResult.status === 'fulfilled') {
       setStreak({
         currentStreak: streakResult.value.currentStreak,
-        bestStreak: streakResult.value.bestStreak,
       })
     } else {
       console.error('Streak update failed:', streakResult.reason)
+      setStreakError('Unable to update your streak. Please try again later.')
     }
   }
 
@@ -135,7 +183,12 @@ export default function QuizPage() {
       <section className="quiz-container">
         {session.userId && session.token && (
           <div className="streak-box" aria-live="polite">
-            🔥 Streak: {streak.currentStreak} | 🏆 Best: {streak.bestStreak}
+            🔥 Streak: {streak.currentStreak}
+          </div>
+        )}
+        {streakError && (
+          <div className="quiz-error" role="alert">
+            {streakError}
           </div>
         )}
         {session.userId && !session.token && (
@@ -186,6 +239,41 @@ export default function QuizPage() {
             <option value="4">4</option>
             <option value="6">6</option>
           </select>
+
+          <label className="control-heading" htmlFor="groq-api-key">
+            Your Groq API key (optional):
+          </label>
+          <input
+            id="groq-api-key"
+            type="password"
+            autoComplete="off"
+            value={groqApiKey}
+            onChange={(event) => {
+              setGroqApiKey(event.target.value)
+              setApiKeyStatus('')
+            }}
+            placeholder="Uses the app's key if left blank"
+          />
+          <p className="api-key-note">
+            Save your key to use it for questions and explanations. It stays in this browser and is sent only when generating a quiz.
+          </p>
+          <div className="api-key-actions">
+            <button
+              type="button"
+              onClick={saveGroqApiKey}
+              disabled={!groqApiKey.trim() || groqApiKey.trim() === savedGroqApiKey}
+            >
+              Save API Key
+            </button>
+            <button
+              type="button"
+              onClick={removeGroqApiKey}
+              disabled={!savedGroqApiKey}
+            >
+              Remove Saved Key
+            </button>
+          </div>
+          {apiKeyStatus && <p className="api-key-status" role="status">{apiKeyStatus}</p>}
 
           <button type="button" onClick={handleGenerate} disabled={isGenerating}>
             Generate Quiz

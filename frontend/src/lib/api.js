@@ -52,9 +52,10 @@ export function login({ email, password }) {
   })
 }
 
-export function generateQuiz({ topics, difficulty, perTopic }) {
+export function generateQuiz({ topics, difficulty, perTopic, apiKey }) {
   return request('/generate', {
     method: 'POST',
+    headers: apiKey ? { 'X-Groq-API-Key': apiKey } : undefined,
     body: JSON.stringify({ topics, difficulty, perTopic }),
   })
 }
