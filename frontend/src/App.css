@@ -134,6 +134,50 @@
   animation: fade-in 0.8s ease;
 }
 
+.quiz-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.quiz-navigation a {
+  color: #ffd369;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quiz-navigation a:hover {
+  text-decoration: underline;
+}
+
+.page-description {
+  margin: -12px 0 20px;
+  text-align: center;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.quiz-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.quiz-table th,
+.quiz-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.quiz-table th {
+  color: #ffd369;
+}
+
 .streak-box {
   margin-bottom: 15px;
   font-size: 20px;

@@ -52,6 +52,18 @@ export function login({ email, password }) {
   })
 }
 
+export function getCurrentSession(token) {
+  return request('/session', { token })
+}
+
+export function getLeaderboard(token) {
+  return request('/leaderboard', { token })
+}
+
+export function getAdminUsers(token) {
+  return request('/admin/users', { token })
+}
+
 export function generateQuiz({ topics, difficulty, perTopic, apiKey }) {
   return request('/generate', {
     method: 'POST',

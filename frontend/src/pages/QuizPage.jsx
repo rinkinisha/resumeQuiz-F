@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FormattedText from '../components/FormattedText'
 import { useAuth } from '../hooks/useAuth'
+import QuizNavigation from '../components/QuizNavigation'
 import { generateQuiz, getStreak, saveQuizAttempt, updateStreak } from '../lib/api'
 import { calculateScore } from '../lib/quiz'
 
@@ -181,6 +182,7 @@ export default function QuizPage() {
   return (
     <main className="quiz-page">
       <section className="quiz-container">
+        <QuizNavigation />
         {session.userId && session.token && (
           <div className="streak-box" aria-live="polite">
             🔥 Streak: {streak.currentStreak}
