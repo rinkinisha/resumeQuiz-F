@@ -325,6 +325,7 @@ export default function QuizPage() {
                               name={`question-${index}`}
                               value={option}
                               checked={answers[index] === option}
+                              disabled={score !== null}
                               onChange={() =>
                                 setAnswers((current) => ({ ...current, [index]: option }))
                               }
@@ -348,8 +349,8 @@ export default function QuizPage() {
               ))}
             </div>
 
-            <button type="button" onClick={handleSubmit}>
-              Submit Answers
+            <button type="button" onClick={handleSubmit} disabled={score !== null}>
+              {score === null ? 'Submit Answers' : 'Answers Submitted'}
             </button>
             {score !== null && (
               <>
